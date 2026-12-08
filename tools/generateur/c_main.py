@@ -255,6 +255,8 @@ bz = f'''
 <li><a href="/devlogs/concevoir-sextia-vrai-aix/">Comment Sextia transpose le vrai Aix-en-Provence (cours Mirabeau, Rotonde, thermes)</a></li>
 <li><a href="/devlogs/accessibilite-rythme-jeu-sans-combat/">Comment Below Zero tient son rythme et son accessibilité sans combat</a></li>
 <li><a href="/devlogs/creer-studio-jeu-video-aix/">Comment est né Flexarion, studio de jeu vidéo indépendant à Aix-en-Provence</a></li>
+<li><a href="/devlogs/moteur-synchronisation-deux-villes/">Comment le moteur synchronise l'Aix de 2156 et Sextia en 2306 sans écran de chargement</a></li>
+<li><a href="/devlogs/bilan-devlogs-suite-flexarion/">Le bilan de neuf devlogs et la suite du studio Flexarion</a></li>
 </ul>
 </section>
 {gfh}
@@ -280,7 +282,7 @@ dv = f'''
 <p class="kicker">Journal de développement</p>
 <h1>Les devlogs de Flexarion : dans les coulisses de Below Zero</h1>
 <div class="prose">
-<p class="lead">Chaque devlog de Flexarion ouvre une porte sur la fabrication de Below Zero. Histoire du studio, level design, game design, son, personnages : l'équipe raconte ses choix, ses doutes et ses erreurs, métier par métier.</p>
+<p class="lead">Chaque devlog de Flexarion ouvre une porte sur la fabrication de Below Zero. Histoire du studio, level design, game design, son, personnages, moteur : l'équipe raconte ses choix, ses doutes et ses erreurs, métier par métier.</p>
 </div>
 <h2>Tous les articles</h2>
 {article_cards(ARTICLES)}
@@ -291,7 +293,7 @@ blog = {"@type": "Blog", "@id": BASE + "/devlogs/#blog", "name": "Devlogs Flexar
   "publisher": {"@id": ORG}, "about": {"@id": GAME},
   "blogPost": [{"@id": BASE + aurl(a) + "#article"} for a in ARTICLES]}
 PAGES.append(dict(path="/devlogs/", pagetype="CollectionPage", title="Devlogs Flexarion : journal de développement de Below Zero",
-  desc="Les devlogs de Flexarion : créer un studio de jeu vidéo à Aix, Sextia inspirée du vrai Aix, jeu sans combat, énigmes, son et personnages.",
+  desc="Les devlogs de Flexarion : studio de jeu vidéo à Aix, Sextia inspirée du vrai Aix, jeu sans combat, énigmes, son, personnages, moteur.",
   body=dv, jsonld=[blog], crumbs=[("/devlogs/", "Devlogs")], image="/assets/img/devlog-deux-villes-1280.webp"))
 
 # ---------------- CONTACT ----------------

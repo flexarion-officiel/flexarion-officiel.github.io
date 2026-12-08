@@ -7,6 +7,8 @@ AUTHORS = {
  "elise": ("Élise Fabre", "Sound designer"),
  "yanis": ("Yanis Okafor", "Character designer"),
  "theo": ("Théo Marchetti", "Développeur gameplay"),
+ "samira": ("Samira Benali", "Développeuse moteur et outils"),
+ "raphael": ("Raphaël Costa", "Responsable communication"),
 }
 
 ARTICLES = [
@@ -52,14 +54,26 @@ ARTICLES = [
   short="Créer un studio de jeu vidéo indépendant à Aix",
   desc="Inès Valcourt, directrice créative de Flexarion, raconte la création du studio de jeu vidéo indépendant à Aix-en-Provence et son choix de la SF.",
   alt="Le studio de jeu vidéo Flexarion à Aix-en-Provence à la tombée de la nuit : l'équipe travaille sur des écrans cyan montrant une ville souterraine, devant une fenêtre ouverte sur les toits d'Aix et la Sainte-Victoire"),
+ dict(slug="moteur-synchronisation-deux-villes", num=8, date="2026-12-08T09:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 09:00:00 +0100", img="below-zero-capture-causalite", author="samira",
+  title="Devlog #8 : le moteur de Below Zero | Flexarion",
+  h1="Devlog #8 : sous le capot, le moteur qui synchronise deux villes",
+  short="Le moteur qui synchronise les deux villes",
+  desc="Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l'Aix de 2156 à Sextia en 2306 sans écran de chargement.",
+  alt="Une même fontaine vue dans l'Aix de 2156, à gauche, et dans Sextia en 2306, à droite, reliées par un fil lumineux : le lien que le moteur maintient entre les deux villes"),
+ dict(slug="bilan-devlogs-suite-flexarion", num=9, date="2026-12-08T10:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 10:00:00 +0100", img="below-zero-key-art", author="raphael",
+  title="Devlog #9 : bilan et suite du studio | Flexarion",
+  h1="Devlog #9 : neuf devlogs plus tard, le bilan de Flexarion et la suite",
+  short="Bilan de la série et suite du studio",
+  desc="Raphaël Costa, responsable communication de Flexarion, fait le bilan de neuf devlogs et dit où va le studio de jeu vidéo à Aix-en-Provence.",
+  alt="Sacha Morel, lampe frontale sur le front et Diapason à la main, en haut d'un escalier de pierre qui descend vers les lumières cyan de Sextia et ses habitants silencieux"),
 ]
 # Les 4 devlogs ont été publiés le 17/11/2026 : l'heure de publication (réelle, échelonnée)
 # départage l'ordre. Affichage : du plus récent au plus ancien
 ARTICLES.sort(key=lambda a: a["date"], reverse=True)
 DATE = ARTICLES[0]["date"]  # date du devlog le plus récent
 DATE_FR = ARTICLES[0]["date_fr"]
-MOD = "2026-11-24"
-MOD_FR = "24 novembre 2026"
+MOD = "2026-12-08"
+MOD_FR = "8 décembre 2026"
 
 def url(a): return f"/devlogs/{a['slug']}/"
 
@@ -445,6 +459,122 @@ BODIES[7] = """
 <p>Quatre ans après cette game jam, Flexarion reste un petit studio de science-fiction narrative qui creuse sous la réalité, au sens propre comme au figuré. Pour découvrir toute l'équipe, rendez-vous sur la page <a href="/studio/">Le studio Flexarion</a> ; pour l'univers du jeu, sur la <a href="/below-zero/">page de Below Zero</a>.</p>
 """
 
+BODIES[8] = """
+<p class="lead">Quand on joue à <a href="/below-zero/">Below Zero</a>, on ne voit pas mon travail : tant mieux, c'est son but. Je suis Samira Benali, développeuse moteur et outils chez Flexarion, et mon rôle est de faire coexister deux villes, l'Aix-en-Provence de 2156 et Sextia en 2306, de laisser le joueur passer de l'une à l'autre sans couture et de s'assurer que chaque geste fait en haut se retrouve en bas. Pour ce huitième devlog, je vous emmène sous le capot de ce jeu vidéo de science-fiction.</p>
+
+<div class="facts" role="note" aria-label="Repères clés de l'article"><dl>
+<dt>Rôle</dt><dd>Moteur, performances et outils internes</dd>
+<dt>Principe</dt><dd>Un plan unique, deux habillages, un journal des actions</dd>
+<dt>Passage entre époques</dt><dd>Une descente continue, sans écran de chargement</dd>
+<dt>Plateforme</dt><dd>PC en priorité, consoles à l'étude</dd>
+<dt>Statut</dt><dd>En développement, date de sortie non annoncée</dd>
+</dl></div>
+
+<nav class="toc" aria-label="Sommaire de l'article"><strong>Au sommaire</strong><ol>
+<li><a href="#un-plan-deux-habillages">Un plan maître, deux habillages</a></li>
+<li><a href="#ancrages">Les ancrages : le fil qui relie 2156 à 2306</a></li>
+<li><a href="#journal">Le journal des actions : rejouer le futur plutôt que le simuler</a></li>
+<li><a href="#descente">Descendre sans écran de chargement</a></li>
+<li><a href="#performances">Tenir sur un PC modeste</a></li>
+<li><a href="#outils">Les outils qui gardent les deux villes jumelles</a></li>
+<li><a href="#erreurs">Ce que nous avons raté</a></li>
+<li><a href="#suite-moteur">Ce qui reste à faire</a></li>
+</ol></nav>
+
+<h2 id="un-plan-deux-habillages">Un plan maître, deux habillages</h2>
+<p>Margaux Delorme l'a expliqué dans le <a href="/devlogs/concevoir-deux-villes-aix-2156-2306/">devlog sur nos deux villes jumelles</a> : chaque bâtiment existe d'abord comme un gabarit neutre, c'est-à-dire un volume, une emprise au sol, des ouvertures et une hauteur. Côté moteur, ce choix a une conséquence très concrète : il n'y a qu'une seule géométrie à charger. L'Aix de 2156 et Sextia en 2306 se partagent les mêmes volumes ; seuls les habillages, les matériaux et la lumière changent.</p>
+<p>C'est ce qui rend le jeu praticable. Nous ne stockons pas deux villes en mémoire, mais une ville et deux peaux. L'habillage de 2156 reprend la pierre ocre-jaune de Bibémus, des volets écaillés et des câbles apparents ; celui de 2306 passe au verre minéral et aux structures porteuses lumineuses. Ce passage d'un habillage à l'autre ne coûte presque rien au moteur, parce que la forme du monde ne bouge pas.</p>
+
+<h2 id="ancrages">Les ancrages : le fil qui relie 2156 à 2306</h2>
+<p>Dans Below Zero, tout n'est pas relié : seuls certains objets et certains lieux, les ancrages, ont un équivalent dans l'autre époque. Une vanne, une fontaine, une lanterne, une porte. Chaque ancrage reçoit un identifiant unique, le même dans les deux villes, et un petit ensemble d'états possibles : intact, réparé, bricolé, absent, par exemple.</p>
+<p>Cet identifiant partagé est le fil dont parle Lucas Arnaud dans le <a href="/devlogs/enigmes-causalite-temporelle/">devlog sur les énigmes de causalité temporelle</a>. Quand le Diapason de Sacha vibre près d'un objet, c'est le moteur qui a repéré un ancrage dont l'état en 2156 influence celui de 2306. Théo Marchetti, de son côté, utilise ces mêmes identifiants dans son éditeur de causalité, l'outil qui vérifie que chaque énigme a bien une solution.</p>
+
+<h2 id="journal">Le journal des actions : rejouer le futur plutôt que le simuler</h2>
+<p>La première idée, naïve, était de simuler cent cinquante ans d'histoire à chaque action du joueur. Nous l'avons vite abandonnée : c'est lourd, imprévisible et impossible à tester. Nous avons choisi l'inverse. Le moteur tient un <strong>journal des actions</strong> : chaque geste du joueur sur un ancrage y est inscrit, avec son contexte. Quand Sacha descend à Sextia, l'état de 2306 est reconstruit en rejouant ce journal à travers les règles de chaque ancrage.</p>
+<p>Cette approche a trois avantages. Elle est <strong>déterministe</strong> : les mêmes actions donnent toujours le même futur, ce qui rend les bugs reproductibles. Elle est <strong>légère</strong> : une sauvegarde contient surtout le journal, pas deux villes entières. Et elle est <strong>lisible</strong> : le Carnet de causalité du joueur n'est qu'une vue sur ce journal, ce qui garantit qu'il ne ment jamais. Les « pivots », ces actions rares qui orientent l'histoire vers plusieurs fins, sont simplement des entrées du journal marquées comme définitives.</p>
+<p>La mémoire des habitants suit la même logique. Quand un habitant de 2306 dit à Sacha qu'il a « encore oublié la vanne », il interroge le journal : le moteur lui indique ce que le joueur a fait, ou fera, sur cet ancrage. Les souvenirs des habitants sont ainsi toujours cohérents avec ce qui se passe réellement dans la partie.</p>
+
+<h2 id="descente">Descendre sans écran de chargement</h2>
+<p>Dans Below Zero, voyager entre les époques se fait à pied : il suffit de descendre sous la ville, comme l'explique notre <a href="/below-zero/">page de présentation du jeu</a>. Nous tenions à ce que ce voyage dans le temps reste un déplacement, pas une coupure. Un écran de chargement aurait cassé le mystère que nous cherchons à créer.</p>
+<p>Le moteur charge donc Sextia progressivement, en tâche de fond, à mesure que Sacha s'approche d'un regard d'égout ou d'une galerie. Les escaliers et les couloirs de pierre ne sont pas seulement des décors : ce sont des sas, dont la longueur est calculée pour laisser au moteur le temps de reconstruire le quartier de 2306. Élise Fabre a ajouté sa propre touche, expliquée dans le <a href="/devlogs/sound-design-ville-souterraine/">devlog sur le sound design de Sextia</a> : le son change un peu avant l'image, ce qui masque les dernières retouches.</p>
+
+<h2 id="performances">Tenir sur un PC modeste</h2>
+<p>Below Zero est développé en priorité pour PC, et nous ne voulons pas qu'il exige une machine de compétition. Le partage de la géométrie entre les deux villes nous donne déjà une marge. Nous y ajoutons des techniques classiques du jeu vidéo : des niveaux de détail qui simplifient les bâtiments lointains, l'instanciation des éléments répétés comme les fenêtres, les volets ou les lampadaires, et le chargement par quartiers plutôt que par ville entière.</p>
+<p>La matière, elle, demande un soin particulier. La pierre de Bibémus est un matériau réel : cette molasse ocre-jaune a été extraite à ciel ouvert, à environ cinq kilomètres à l'est d'Aix-en-Provence, de l'époque romaine jusqu'au XIXe siècle, et elle a servi à bâtir de nombreux édifices de la ville, son extraction culminant aux XVIIe et XVIIIe siècles avec la création du quartier Mazarin. Elle est pleine de fissures et de petites poches de sable. Notre matériau de 2156 doit reproduire cette imperfection sans alourdir le rendu : Margaux dessine les textures, et je veille à ce qu'elles se partagent sur tous les bâtiments sans se répéter de façon visible.</p>
+
+<h2 id="outils">Les outils qui gardent les deux villes jumelles</h2>
+<p>Avec deux villes à tenir ensemble, les outils comptent autant que le moteur. Nous en avons construit trois, que toute l'équipe utilise chaque jour :</p>
+<ul>
+<li><strong>Le visualiseur à deux époques</strong> affiche un même gabarit en 2156 et en 2306, côte à côte, avec ses ancrages. Il permet à Margaux et Yanis Okafor de vérifier qu'un bâtiment ou un personnage reste lisible dans les deux lumières.</li>
+<li><strong>Le validateur de symétrie</strong> refuse toute construction de 2306 qui n'a pas d'équivalent en surface. C'est la règle du premier devlog, appliquée automatiquement : impossible d'ajouter une tour à Sextia sans son jumeau en 2156.</li>
+<li><strong>Le rejoueur de parties</strong> relance un journal d'actions enregistré et compare l'état obtenu à celui attendu. Grâce au déterminisme, une partie signalée par un testeur peut être rejouée à l'identique chez n'importe lequel d'entre nous.</li>
+</ul>
+
+<h2 id="erreurs">Ce que nous avons raté</h2>
+<p>Nos premières versions reconstruisaient tout Sextia à chaque descente. Résultat : un à-coup très visible, au pire moment, juste à l'arrivée dans la ville. Nous sommes passés à une reconstruction incrémentale : le moteur ne recalcule que les ancrages dont l'état a changé depuis la dernière visite. Nous avons aussi découvert, grâce au rejoueur, que l'ordre des actions pouvait changer le résultat dans de rares cas : nous avons depuis imposé un ordre de résolution fixe, et c'est une règle que Lucas respecte désormais dans la conception de chaque énigme.</p>
+<p>Une autre erreur plus subtile : nous avions rendu les ancrages trop nombreux. Le moteur suivait sans difficulté, mais le joueur, lui, ne savait plus quoi regarder. Nous avons réduit leur nombre, et c'est ce choix, plus que n'importe quelle optimisation, qui a rendu le jeu plus agréable.</p>
+
+<h2 id="suite-moteur">Ce qui reste à faire</h2>
+<p>Nos prochains chantiers moteur portent sur la montée en charge des quartiers qui s'ajoutent à la première tranche jouable du centre historique, sur l'optimisation pour les configurations modestes et sur la navigation au lecteur d'écran dans le Carnet de causalité, un sujet que nous traitons avec Théo, comme il le raconte dans le <a href="/devlogs/accessibilite-rythme-jeu-sans-combat/">devlog sur l'accessibilité d'un jeu sans combat</a>. Les versions consoles restent à l'étude et aucune date de sortie n'est annoncée.</p>
+<p>Si vous voulez savoir comment tout ce travail s'inscrit dans l'histoire du studio, faites connaissance avec l'équipe sur la page <a href="/studio/">Le studio Flexarion</a>. Et pour le dernier mot de cette série, c'est Raphaël Costa qui s'en charge dans le <a href="/devlogs/bilan-devlogs-suite-flexarion/">devlog suivant</a>.</p>
+"""
+
+BODIES[9] = """
+<p class="lead">Je m'appelle Raphaël Costa et je suis responsable communication chez Flexarion : mon métier est de parler de <a href="/below-zero/">Below Zero</a> sans en dire trop. Neuf devlogs plus tard, ce dernier article de la série ne détaille pas une mécanique ni un décor. Il regarde en arrière, explique ce que nous avons voulu montrer, ce que ces textes nous ont appris, et dit où va le studio de jeu vidéo indépendant que nous sommes, à Aix-en-Provence, une fois la série refermée.</p>
+
+<div class="facts" role="note" aria-label="Repères clés de l'article"><dl>
+<dt>Série</dt><dd>9 devlogs, du 17 novembre au 8 décembre 2026</dd>
+<dt>Voix</dt><dd>Les huit membres de l'équipe, chacun avec son métier</dd>
+<dt>Jeu</dt><dd>Below Zero, aventure narrative de science-fiction sans combat</dd>
+<dt>Plateforme</dt><dd>PC en priorité, consoles à l'étude</dd>
+<dt>Statut</dt><dd>En développement, date de sortie non annoncée</dd>
+</dl></div>
+
+<nav class="toc" aria-label="Sommaire de l'article"><strong>Au sommaire</strong><ol>
+<li><a href="#huit-voix">Huit voix, neuf devlogs</a></li>
+<li><a href="#parcours">Comment lire la série selon votre curiosité</a></li>
+<li><a href="#regle">Notre règle : montrer le comment, pas le pourquoi</a></li>
+<li><a href="#motif">Revenir sur le même motif, comme à Aix</a></li>
+<li><a href="#appris">Ce que ces devlogs nous ont appris</a></li>
+<li><a href="#suite-studio">Et maintenant ? La suite du studio</a></li>
+</ol></nav>
+
+<h2 id="huit-voix">Huit voix, neuf devlogs</h2>
+<p>Dans le <a href="/devlogs/creer-studio-jeu-video-aix/">devlog sur la naissance du studio</a>, Inès Valcourt avait promis que chacun d'entre nous signerait au moins un article, parce qu'un jeu se fabrique à plusieurs voix. Promesse tenue. Margaux Delorme a raconté les deux villes jumelles, Lucas Arnaud les énigmes de causalité, Élise Fabre le son de Sextia et la transposition du vrai Aix, Yanis Okafor les habitants de 2306, Théo Marchetti le rythme d'un jeu sans combat, Inès la création du studio, Samira Benali le moteur. Il me restait à fermer la marche.</p>
+<p>Ces devlogs ont été publiés en trois semaines, du 17 novembre au 8 décembre 2026. C'est court, mais chacun répond à une question concrète d'un métier : comment construire deux villes avec un seul plan, comment faire sonner une cavité, comment dessiner quelqu'un qui vous connaît déjà. C'est cette précision qui nous intéresse, bien plus que le nombre d'articles.</p>
+
+<h2 id="parcours">Comment lire la série selon votre curiosité</h2>
+<p>Si vous découvrez Flexarion, voici trois chemins possibles dans nos devlogs.</p>
+<ul>
+<li><strong>Vous aimez les univers de science-fiction.</strong> Commencez par <a href="/devlogs/concevoir-deux-villes-aix-2156-2306/">les deux villes jumelles</a>, poursuivez avec <a href="/devlogs/concevoir-sextia-vrai-aix/">Sextia née du vrai Aix</a> et <a href="/devlogs/character-design-habitants-futur/">les habitants de 2306</a>, puis explorez la <a href="/below-zero/carte-sextia/">carte de Sextia sous Aix</a>.</li>
+<li><strong>Vous aimez comprendre comment un jeu fonctionne.</strong> Lisez <a href="/devlogs/enigmes-causalite-temporelle/">les énigmes de causalité temporelle</a>, <a href="/devlogs/accessibilite-rythme-jeu-sans-combat/">le rythme d'un jeu sans combat</a> et <a href="/devlogs/moteur-synchronisation-deux-villes/">le moteur qui synchronise les deux villes</a>.</li>
+<li><strong>Vous êtes sensible à l'ambiance.</strong> Écoutez, par écrit, <a href="/devlogs/sound-design-ville-souterraine/">le sound design de la ville souterraine</a>, puis découvrez <a href="/devlogs/creer-studio-jeu-video-aix/">l'histoire du studio</a>.</li>
+</ul>
+
+<h2 id="regle">Notre règle : montrer le comment, pas le pourquoi</h2>
+<p>Ma mission consiste à décider de ce que nous dévoilons. Nous nous sommes donné une règle simple : un devlog montre <em>comment</em> nous fabriquons Below Zero, jamais <em>pourquoi</em> les habitants du futur connaissent Sacha Morel. Ce secret appartient au joueur. Vous avez lu comment un habitant de 2306 est dessiné, comment sa voix sonne, comment le moteur se souvient de vos actes ; vous n'avez pas lu ce qu'il sait de vous.</p>
+<p>Cette règle nous protège d'un travers fréquent dans la communication d'un jeu vidéo narratif : tout expliquer avant même que le joueur n'ait eu le temps de se poser la question. Elle nous oblige aussi à être précis sur ce que nous pouvons dire sans trahir le mystère : l'outil de Sacha, le Diapason, la boucle observer, supposer, agir, vérifier, le Carnet de causalité. C'est déjà beaucoup.</p>
+
+<h2 id="motif">Revenir sur le même motif, comme à Aix</h2>
+<p>Aix-en-Provence a une longue tradition du retour au même sujet. Le peintre aixois Paul Cézanne a consacré 87 œuvres à la montagne Sainte-Victoire, dont 44 huiles et 43 aquarelles, en revenant sans cesse sur le même motif. Nous lisons dans cette obstination une leçon qui nous parle : revenir sur un même lieu n'est pas se répéter, c'est le voir mieux.</p>
+<p>Below Zero fait la même chose avec la ville elle-même. Le joueur traverse deux fois la même place, à cent cinquante ans d'intervalle, et ce que la seconde visite lui apprend change sa lecture de la première. L'eau joue le même rôle : celle des thermes Sextius sort naturellement chaude, à environ 33 °C selon l'office de tourisme d'Aix-en-Provence, et c'est près de ces sources que les Romains ont fondé Aquae Sextiae. Dans le jeu, elle est le fil qui relie les deux époques, comme dans la ville réelle elle relie l'Antiquité à aujourd'hui.</p>
+
+<h2 id="appris">Ce que ces devlogs nous ont appris</h2>
+<p>Écrire en public a changé notre façon de travailler. Voici ce que nous en retenons, sans prétendre à une méthode universelle :</p>
+<ol>
+<li><strong>Expliquer force à décider.</strong> Plusieurs choix, comme la réduction du nombre d'ancrages ou l'abandon d'un système de dialogues inutilisé, sont devenus évidents au moment de les mettre par écrit.</li>
+<li><strong>Un devlog doit répondre à une question.</strong> Les articles que nous aimons le plus relire partent d'un problème concret et racontent aussi ce que nous avons raté.</li>
+<li><strong>Chaque métier a son vocabulaire, et c'est une richesse.</strong> Faire parler l'équipe à la première personne donne à Below Zero plusieurs regards plutôt qu'un communiqué.</li>
+<li><strong>Un site se construit pour tous.</strong> Titres hiérarchisés, textes alternatifs descriptifs, lien d'évitement : ce que Théo applique au jeu, nous l'avons appliqué à nos pages.</li>
+<li><strong>Il faut savoir s'arrêter à temps.</strong> Neuf articles suffisent pour poser les fondations. Nous préférons marquer une pause que remplir un calendrier.</li>
+</ol>
+
+<h2 id="suite-studio">Et maintenant ? La suite du studio</h2>
+<p>Concrètement, la suite se passe là où vous ne nous voyez pas encore. Après la première tranche jouable de 2025, qui couvre le centre historique d'Aix et de Sextia, l'équipe poursuit le développement de Below Zero pour PC : de nouveaux quartiers et de nouvelles énigmes, la navigation au lecteur d'écran dans le Carnet de causalité, le réglage fin du tempo des dialogues et l'optimisation du moteur pour les configurations modestes. Les versions consoles restent à l'étude. Aucune date de sortie n'est annoncée : nous l'annoncerons quand le jeu sera prêt.</p>
+<p>Cette première série de devlogs se referme ici. Nous reviendrons quand nous aurons quelque chose de concret à montrer. D'ici là, vous pouvez suivre le studio sur nos réseaux officiels, listés sur la page <a href="/contact/">Contact et presse</a>, retrouver le <a href="/devlogs/feed.xml">flux RSS des devlogs</a>, ou rencontrer l'équipe sur la page <a href="/studio/">Le studio Flexarion</a>. Les journalistes trouveront le kit presse sur la page de contact.</p>
+<p>Vous avez lu jusqu'au bout. Le regard d'égout est ouvert, l'escalier est en dessous, et quelqu'un, là-bas, sait déjà que vous arrivez.</p>
+"""
+
 PAGES = []
 for a in ARTICLES:
     n, role = AUTHORS[a["author"]]
@@ -485,7 +615,7 @@ for a in ARTICLES:
       "datePublished": a["date"], "dateModified": LASTMOD, "inLanguage": "fr-FR", "wordCount": words,
       "author": {"@type": "Person", "name": n, "jobTitle": role, "worksFor": {"@id": ORG}},
       "publisher": {"@id": ORG}, "mainEntityOfPage": {"@id": BASE + url(a) + "#webpage"},
-      "isPartOf": {"@id": BASE + "/devlogs/#blog"}, "about": {"@id": ORG if a["num"] == 7 else BASE + "/below-zero/#videogame"},
+      "isPartOf": {"@id": BASE + "/devlogs/#blog"}, "about": {"@id": ORG if a["num"] in (7, 9) else BASE + "/below-zero/#videogame"},
       "articleSection": "Devlog"}]
     PAGES.append(dict(path=url(a), title=a["title"], desc=a["desc"], body=body, jsonld=ld, ogtype="article",
         date=a["date"], author=n, image=f"/assets/img/{a['img']}-1280.webp", imgalt=a["alt"],

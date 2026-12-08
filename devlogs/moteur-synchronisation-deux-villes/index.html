@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+         /\
+        /  \       ___ _    _____  __   _   ___ ___ ___  _  _
+       / /\ \     | __| |  | __\ \/ /  /_\ | _ \_ _/ _ \| \| |
+    ==<======>==  | _|| |__| _| >  <  / _ \|   /| | (_) | .` |
+       \ \/ /     |_| |____|___/_/\_\/_/ \_\_|_\___\___/|_|\_|
+        \  /
+         \/       Studio de jeux vidéo de science-fiction · Aix-en-Provence
+
+    2156 à la surface. 2306 en dessous.
+    Tu lis le code source ? Tu es donc déjà descendu d'un niveau.
+    Ouvre la console : quelqu'un t'y attend.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>document.documentElement.classList.add("js")</script>
+    <title>Devlog #8 : le moteur de Below Zero | Flexarion</title>
+    <meta name="description" content="Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l&#x27;Aix de 2156 à Sextia en 2306 sans écran de chargement.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/">
+    <meta name="author" content="Flexarion">
+    <meta name="theme-color" content="#071421">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="alternate" type="application/rss+xml" title="Devlogs Flexarion" href="/devlogs/feed.xml">
+    <link rel="preload" href="/assets/fonts/exo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/style.min.css">
+    <link rel="stylesheet" href="/assets/css/print.min.css" media="print">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Flexarion">
+    <meta property="og:title" content="Devlog #8 : le moteur de Below Zero | Flexarion">
+    <meta property="og:description" content="Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l&#x27;Aix de 2156 à Sextia en 2306 sans écran de chargement.">
+    <meta property="og:url" content="https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/">
+    <meta property="og:image" content="https://flexarion-officiel.github.io/assets/img/below-zero-capture-causalite-1280.webp">
+    <meta property="og:image:alt" content="Une même fontaine vue dans l&#x27;Aix de 2156, à gauche, et dans Sextia en 2306, à droite, reliées par un fil lumineux : le lien que le moteur maintient entre les deux villes">
+    <meta property="article:published_time" content="2026-12-08T09:00:00+01:00">
+    <meta property="article:modified_time" content="2026-12-08">
+    <meta property="article:author" content="Samira Benali">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Devlog #8 : le moteur de Below Zero | Flexarion">
+    <meta name="twitter:description" content="Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l&#x27;Aix de 2156 à Sextia en 2306 sans écran de chargement.">
+    <meta name="twitter:image" content="https://flexarion-officiel.github.io/assets/img/below-zero-capture-causalite-1280.webp">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://flexarion-officiel.github.io/#organization","name":"Flexarion","alternateName":["Flexarion Studio","Studio Flexarion"],"description":"Flexarion est un studio indépendant de jeux vidéo de science-fiction narratifs, fondé en 2022 à Aix-en-Provence et créateur du jeu Below Zero.","url":"https://flexarion-officiel.github.io/","logo":{"@type":"ImageObject","@id":"https://flexarion-officiel.github.io/#logo","url":"https://flexarion-officiel.github.io/icon-512.png","contentUrl":"https://flexarion-officiel.github.io/icon-512.png","width":512,"height":512,"caption":"Logo Flexarion"},"image":{"@id":"https://flexarion-officiel.github.io/#logo"},"foundingDate":"2022","knowsAbout":["jeu vidéo narratif","science-fiction","game design","énigmes temporelles","sound design"],"contactPoint":{"@type":"ContactPoint","contactType":"presse","url":"https://flexarion-officiel.github.io/contact/","availableLanguage":"fr"},"sameAs":["https://github.com/flexarion-officiel","https://flexarionofficiel.itch.io/","https://x.com/flexarion_off","https://www.instagram.com/flexarion.off/","https://www.linkedin.com/company/flexarion-officiel"]},{"@type":"WebSite","@id":"https://flexarion-officiel.github.io/#website","url":"https://flexarion-officiel.github.io/","name":"Flexarion","alternateName":"Studio Flexarion","inLanguage":"fr-FR","publisher":{"@id":"https://flexarion-officiel.github.io/#organization"}},{"@type":"BreadcrumbList","@id":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://flexarion-officiel.github.io/"},{"@type":"ListItem","position":2,"name":"Devlogs","item":"https://flexarion-officiel.github.io/devlogs/"},{"@type":"ListItem","position":3,"name":"Le moteur qui synchronise les deux villes","item":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/"}]},{"@type":"WebPage","@id":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/#webpage","url":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/","name":"Devlog #8 : le moteur de Below Zero | Flexarion","description":"Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l'Aix de 2156 à Sextia en 2306 sans écran de chargement.","isPartOf":{"@id":"https://flexarion-officiel.github.io/#website"},"about":{"@id":"https://flexarion-officiel.github.io/#organization"},"inLanguage":"fr-FR","dateModified":"2026-12-08","primaryImageOfPage":{"@type":"ImageObject","url":"https://flexarion-officiel.github.io/assets/img/below-zero-capture-causalite-1280.webp"},"breadcrumb":{"@id":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/#breadcrumb"}},{"@type":"BlogPosting","@id":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/#article","headline":"Devlog #8 : sous le capot, le moteur qui synchronise deux villes","description":"Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l'Aix de 2156 à Sextia en 2306 sans écran de chargement.","image":{"@type":"ImageObject","url":"https://flexarion-officiel.github.io/assets/img/below-zero-capture-causalite-1280.webp","width":1280,"height":720},"datePublished":"2026-12-08T09:00:00+01:00","dateModified":"2026-12-08","inLanguage":"fr-FR","wordCount":1442,"author":{"@type":"Person","name":"Samira Benali","jobTitle":"Développeuse moteur et outils","worksFor":{"@id":"https://flexarion-officiel.github.io/#organization"}},"publisher":{"@id":"https://flexarion-officiel.github.io/#organization"},"mainEntityOfPage":{"@id":"https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/#webpage"},"isPartOf":{"@id":"https://flexarion-officiel.github.io/devlogs/#blog"},"about":{"@id":"https://flexarion-officiel.github.io/below-zero/#videogame"},"articleSection":"Devlog"}]}</script>
+  </head>
+  <body id="haut">
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-head">
+      <div class="wrap head-in">
+        <a class="brand" href="/" aria-label="Flexarion, retour à l’accueil"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="12" fill="#071421"/><path d="M9 29 32 7l23 22" fill="none" stroke="#19B9D4" stroke-width="3.5" stroke-linejoin="round"/><path d="M9 35l23 22 23-22" fill="none" stroke="#B7DDE8" stroke-width="3.5" stroke-linejoin="round"/><path d="M5 32h54" stroke="#19B9D4" stroke-width="2"/><path d="M21 28v-6l4-4 4 4v6M35 28v-6l4-4 4 4v6" fill="none" stroke="#19B9D4" stroke-width="2.4"/><path d="M21 36v6l4 4 4-4v-6M35 36v6l4 4 4-4v-6" fill="none" stroke="#B7DDE8" stroke-width="2.4"/></svg><span>Flexarion</span></a>
+        <button class="burger" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu"><span class="burger-bar"></span></button>
+        <nav class="nav" id="menu-principal" aria-label="Navigation principale">
+          <ul>
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/studio/">Le studio</a></li>
+            <li><a href="/below-zero/">Below Zero</a></li>
+            <li><a href="/devlogs/" aria-current="page">Devlogs</a></li>
+            <li><a href="/contact/">Contact &amp; presse</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <nav class="crumbs wrap" aria-label="Fil d’Ariane">
+      <ol>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/devlogs/">Devlogs</a></li>
+        <li aria-current="page">Le moteur qui synchronise les deux villes</li>
+      </ol>
+    </nav>
+    <main id="contenu">
+      <article class="wrap">
+        <header>
+          <p class="kicker">Devlog n°8 · Below Zero</p>
+          <h1>Devlog #8 : sous le capot, le moteur qui synchronise deux villes</h1>
+          <p class="meta">Par Samira Benali, développeuse moteur et outils chez Flexarion · Publié le <time datetime="2026-12-08T09:00:00+01:00">8 décembre 2026</time> · Mis à jour le <time datetime="2026-12-08">8 décembre 2026</time></p>
+        </header>
+        <figure> <img src="/assets/img/below-zero-capture-causalite-1280.webp" srcset="/assets/img/below-zero-capture-causalite-480.webp 480w, /assets/img/below-zero-capture-causalite-960.webp 960w, /assets/img/below-zero-capture-causalite-1280.webp 1280w" sizes="(max-width: 72rem) 100vw, 72rem" width="1280" height="720" alt="Une même fontaine vue dans l&#x27;Aix de 2156, à gauche, et dans Sextia en 2306, à droite, reliées par un fil lumineux : le lien que le moteur maintient entre les deux villes" fetchpriority="high" decoding="async"> </figure>
+        <div class="prose">
+          <p class="lead">Quand on joue à <a href="/below-zero/">Below Zero</a>, on ne voit pas mon travail : tant mieux, c'est son but. Je suis Samira Benali, développeuse moteur et outils chez Flexarion, et mon rôle est de faire coexister deux villes, l'Aix-en-Provence de 2156 et Sextia en 2306, de laisser le joueur passer de l'une à l'autre sans couture et de s'assurer que chaque geste fait en haut se retrouve en bas. Pour ce huitième devlog, je vous emmène sous le capot de ce jeu vidéo de science-fiction.</p>
+          <div class="facts" role="note" aria-label="Repères clés de l'article">
+            <dl>
+              <dt>Rôle</dt>
+              <dd>Moteur, performances et outils internes</dd>
+              <dt>Principe</dt>
+              <dd>Un plan unique, deux habillages, un journal des actions</dd>
+              <dt>Passage entre époques</dt>
+              <dd>Une descente continue, sans écran de chargement</dd>
+              <dt>Plateforme</dt>
+              <dd>PC en priorité, consoles à l'étude</dd>
+              <dt>Statut</dt>
+              <dd>En développement, date de sortie non annoncée</dd>
+            </dl>
+          </div>
+          <nav class="toc" aria-label="Sommaire de l'article">
+            <strong>Au sommaire</strong>
+            <ol>
+              <li><a href="#un-plan-deux-habillages">Un plan maître, deux habillages</a></li>
+              <li><a href="#ancrages">Les ancrages : le fil qui relie 2156 à 2306</a></li>
+              <li><a href="#journal">Le journal des actions : rejouer le futur plutôt que le simuler</a></li>
+              <li><a href="#descente">Descendre sans écran de chargement</a></li>
+              <li><a href="#performances">Tenir sur un PC modeste</a></li>
+              <li><a href="#outils">Les outils qui gardent les deux villes jumelles</a></li>
+              <li><a href="#erreurs">Ce que nous avons raté</a></li>
+              <li><a href="#suite-moteur">Ce qui reste à faire</a></li>
+            </ol>
+          </nav>
+          <h2 id="un-plan-deux-habillages">Un plan maître, deux habillages</h2>
+          <p>Margaux Delorme l'a expliqué dans le <a href="/devlogs/concevoir-deux-villes-aix-2156-2306/">devlog sur nos deux villes jumelles</a> : chaque bâtiment existe d'abord comme un gabarit neutre, c'est-à-dire un volume, une emprise au sol, des ouvertures et une hauteur. Côté moteur, ce choix a une conséquence très concrète : il n'y a qu'une seule géométrie à charger. L'Aix de 2156 et Sextia en 2306 se partagent les mêmes volumes ; seuls les habillages, les matériaux et la lumière changent.</p>
+          <p>C'est ce qui rend le jeu praticable. Nous ne stockons pas deux villes en mémoire, mais une ville et deux peaux. L'habillage de 2156 reprend la pierre ocre-jaune de Bibémus, des volets écaillés et des câbles apparents ; celui de 2306 passe au verre minéral et aux structures porteuses lumineuses. Ce passage d'un habillage à l'autre ne coûte presque rien au moteur, parce que la forme du monde ne bouge pas.</p>
+          <h2 id="ancrages">Les ancrages : le fil qui relie 2156 à 2306</h2>
+          <p>Dans Below Zero, tout n'est pas relié : seuls certains objets et certains lieux, les ancrages, ont un équivalent dans l'autre époque. Une vanne, une fontaine, une lanterne, une porte. Chaque ancrage reçoit un identifiant unique, le même dans les deux villes, et un petit ensemble d'états possibles : intact, réparé, bricolé, absent, par exemple.</p>
+          <p>Cet identifiant partagé est le fil dont parle Lucas Arnaud dans le <a href="/devlogs/enigmes-causalite-temporelle/">devlog sur les énigmes de causalité temporelle</a>. Quand le Diapason de Sacha vibre près d'un objet, c'est le moteur qui a repéré un ancrage dont l'état en 2156 influence celui de 2306. Théo Marchetti, de son côté, utilise ces mêmes identifiants dans son éditeur de causalité, l'outil qui vérifie que chaque énigme a bien une solution.</p>
+          <h2 id="journal">Le journal des actions : rejouer le futur plutôt que le simuler</h2>
+          <p>La première idée, naïve, était de simuler cent cinquante ans d'histoire à chaque action du joueur. Nous l'avons vite abandonnée : c'est lourd, imprévisible et impossible à tester. Nous avons choisi l'inverse. Le moteur tient un <strong>journal des actions</strong> : chaque geste du joueur sur un ancrage y est inscrit, avec son contexte. Quand Sacha descend à Sextia, l'état de 2306 est reconstruit en rejouant ce journal à travers les règles de chaque ancrage.</p>
+          <p>Cette approche a trois avantages. Elle est <strong>déterministe</strong> : les mêmes actions donnent toujours le même futur, ce qui rend les bugs reproductibles. Elle est <strong>légère</strong> : une sauvegarde contient surtout le journal, pas deux villes entières. Et elle est <strong>lisible</strong> : le Carnet de causalité du joueur n'est qu'une vue sur ce journal, ce qui garantit qu'il ne ment jamais. Les « pivots », ces actions rares qui orientent l'histoire vers plusieurs fins, sont simplement des entrées du journal marquées comme définitives.</p>
+          <p>La mémoire des habitants suit la même logique. Quand un habitant de 2306 dit à Sacha qu'il a « encore oublié la vanne », il interroge le journal : le moteur lui indique ce que le joueur a fait, ou fera, sur cet ancrage. Les souvenirs des habitants sont ainsi toujours cohérents avec ce qui se passe réellement dans la partie.</p>
+          <h2 id="descente">Descendre sans écran de chargement</h2>
+          <p>Dans Below Zero, voyager entre les époques se fait à pied : il suffit de descendre sous la ville, comme l'explique notre <a href="/below-zero/">page de présentation du jeu</a>. Nous tenions à ce que ce voyage dans le temps reste un déplacement, pas une coupure. Un écran de chargement aurait cassé le mystère que nous cherchons à créer.</p>
+          <p>Le moteur charge donc Sextia progressivement, en tâche de fond, à mesure que Sacha s'approche d'un regard d'égout ou d'une galerie. Les escaliers et les couloirs de pierre ne sont pas seulement des décors : ce sont des sas, dont la longueur est calculée pour laisser au moteur le temps de reconstruire le quartier de 2306. Élise Fabre a ajouté sa propre touche, expliquée dans le <a href="/devlogs/sound-design-ville-souterraine/">devlog sur le sound design de Sextia</a> : le son change un peu avant l'image, ce qui masque les dernières retouches.</p>
+          <h2 id="performances">Tenir sur un PC modeste</h2>
+          <p>Below Zero est développé en priorité pour PC, et nous ne voulons pas qu'il exige une machine de compétition. Le partage de la géométrie entre les deux villes nous donne déjà une marge. Nous y ajoutons des techniques classiques du jeu vidéo : des niveaux de détail qui simplifient les bâtiments lointains, l'instanciation des éléments répétés comme les fenêtres, les volets ou les lampadaires, et le chargement par quartiers plutôt que par ville entière.</p>
+          <p>La matière, elle, demande un soin particulier. La pierre de Bibémus est un matériau réel : cette molasse ocre-jaune a été extraite à ciel ouvert, à environ cinq kilomètres à l'est d'Aix-en-Provence, de l'époque romaine jusqu'au XIXe siècle, et elle a servi à bâtir de nombreux édifices de la ville, son extraction culminant aux XVIIe et XVIIIe siècles avec la création du quartier Mazarin. Elle est pleine de fissures et de petites poches de sable. Notre matériau de 2156 doit reproduire cette imperfection sans alourdir le rendu : Margaux dessine les textures, et je veille à ce qu'elles se partagent sur tous les bâtiments sans se répéter de façon visible.</p>
+          <h2 id="outils">Les outils qui gardent les deux villes jumelles</h2>
+          <p>Avec deux villes à tenir ensemble, les outils comptent autant que le moteur. Nous en avons construit trois, que toute l'équipe utilise chaque jour :</p>
+          <ul>
+            <li><strong>Le visualiseur à deux époques</strong> affiche un même gabarit en 2156 et en 2306, côte à côte, avec ses ancrages. Il permet à Margaux et Yanis Okafor de vérifier qu'un bâtiment ou un personnage reste lisible dans les deux lumières.</li>
+            <li><strong>Le validateur de symétrie</strong> refuse toute construction de 2306 qui n'a pas d'équivalent en surface. C'est la règle du premier devlog, appliquée automatiquement : impossible d'ajouter une tour à Sextia sans son jumeau en 2156.</li>
+            <li><strong>Le rejoueur de parties</strong> relance un journal d'actions enregistré et compare l'état obtenu à celui attendu. Grâce au déterminisme, une partie signalée par un testeur peut être rejouée à l'identique chez n'importe lequel d'entre nous.</li>
+          </ul>
+          <h2 id="erreurs">Ce que nous avons raté</h2>
+          <p>Nos premières versions reconstruisaient tout Sextia à chaque descente. Résultat : un à-coup très visible, au pire moment, juste à l'arrivée dans la ville. Nous sommes passés à une reconstruction incrémentale : le moteur ne recalcule que les ancrages dont l'état a changé depuis la dernière visite. Nous avons aussi découvert, grâce au rejoueur, que l'ordre des actions pouvait changer le résultat dans de rares cas : nous avons depuis imposé un ordre de résolution fixe, et c'est une règle que Lucas respecte désormais dans la conception de chaque énigme.</p>
+          <p>Une autre erreur plus subtile : nous avions rendu les ancrages trop nombreux. Le moteur suivait sans difficulté, mais le joueur, lui, ne savait plus quoi regarder. Nous avons réduit leur nombre, et c'est ce choix, plus que n'importe quelle optimisation, qui a rendu le jeu plus agréable.</p>
+          <h2 id="suite-moteur">Ce qui reste à faire</h2>
+          <p>Nos prochains chantiers moteur portent sur la montée en charge des quartiers qui s'ajoutent à la première tranche jouable du centre historique, sur l'optimisation pour les configurations modestes et sur la navigation au lecteur d'écran dans le Carnet de causalité, un sujet que nous traitons avec Théo, comme il le raconte dans le <a href="/devlogs/accessibilite-rythme-jeu-sans-combat/">devlog sur l'accessibilité d'un jeu sans combat</a>. Les versions consoles restent à l'étude et aucune date de sortie n'est annoncée.</p>
+          <p>Si vous voulez savoir comment tout ce travail s'inscrit dans l'histoire du studio, faites connaissance avec l'équipe sur la page <a href="/studio/">Le studio Flexarion</a>. Et pour le dernier mot de cette série, c'est Raphaël Costa qui s'en charge dans le <a href="/devlogs/bilan-devlogs-suite-flexarion/">devlog suivant</a>.</p>
+          <h2>Les autres devlogs de Flexarion</h2>
+          <ul>
+            <li><a href="/devlogs/bilan-devlogs-suite-flexarion/">Bilan de la série et suite du studio</a></li>
+            <li><a href="/devlogs/creer-studio-jeu-video-aix/">Créer un studio de jeu vidéo indépendant à Aix</a></li>
+            <li><a href="/devlogs/accessibilite-rythme-jeu-sans-combat/">Accessibilité et rythme d'un jeu sans combat</a></li>
+            <li><a href="/devlogs/concevoir-sextia-vrai-aix/">Concevoir Sextia à partir du vrai Aix</a></li>
+            <li><a href="/devlogs/character-design-habitants-futur/">Le character design des habitants de 2306</a></li>
+            <li><a href="/devlogs/sound-design-ville-souterraine/">Le sound design de la ville souterraine</a></li>
+            <li><a href="/devlogs/enigmes-causalite-temporelle/">Les énigmes de causalité temporelle</a></li>
+            <li><a href="/devlogs/concevoir-deux-villes-aix-2156-2306/">Concevoir deux villes jumelles</a></li>
+          </ul>
+          <p><a class="btn ghost" href="/devlogs/">Tous les devlogs</a> <a class="btn" href="/below-zero/">Découvrir Below Zero</a></p>
+        </div>
+        <nav class="pager" aria-label="Navigation entre les devlogs"><a class="pn prev" href="/devlogs/creer-studio-jeu-video-aix/" rel="prev"><span class="pn-dir"><span aria-hidden="true">← </span>Devlog précédent</span><span class="pn-title">Créer un studio de jeu vidéo indépendant à Aix</span></a><a class="pn next" href="/devlogs/bilan-devlogs-suite-flexarion/" rel="next"><span class="pn-dir">Devlog suivant<span aria-hidden="true"> →</span></span><span class="pn-title">Bilan de la série et suite du studio</span></a></nav>
+      </article>
+    </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p class="foot-logo"><a href="/" aria-label="Flexarion, accueil"><img src="/icon-512.png" srcset="/icon-192.png 192w, /icon-512.png 512w" sizes="72px" width="72" height="72" alt="Logo Flexarion" loading="lazy" decoding="async"></a></p>
+        <p><strong>Flexarion</strong>, studio indépendant de jeux vidéo de science-fiction à Aix-en-Provence.</p>
+        <nav aria-label="Plan du site">
+          <ul class="foot-links">
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/contact/">Contact &amp; presse</a></li>
+            <li><a href="/mentions-legales/">Mentions légales</a></li>
+          </ul>
+        </nav>
+        <ul class="socials" aria-label="Flexarion sur les réseaux sociaux">
+          <li><a href="https://github.com/flexarion-officiel" rel="me noopener" target="_blank" aria-label="Flexarion sur GitHub (flexarion-officiel)" title="GitHub"><img class="ico" src="/assets/icons/github.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://flexarionofficiel.itch.io/" rel="me noopener" target="_blank" aria-label="Flexarion sur itch.io (flexarionofficiel)" title="itch.io"><img class="ico" src="/assets/icons/itchio.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://x.com/flexarion_off" rel="me noopener" target="_blank" aria-label="Flexarion sur X (@flexarion_off)" title="X"><img class="ico" src="/assets/icons/x.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://www.instagram.com/flexarion.off/" rel="me noopener" target="_blank" aria-label="Flexarion sur Instagram (@flexarion.off)" title="Instagram"><img class="ico" src="/assets/icons/instagram.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy" decoding="async"></a></li>
+          <li><a href="https://www.linkedin.com/company/flexarion-officiel" rel="me noopener" target="_blank" aria-label="Flexarion sur LinkedIn (flexarion-officiel)" title="LinkedIn"><img class="ico" src="/assets/icons/linkedin.svg" width="24" height="24" alt="" aria-hidden="true" loading="lazy" decoding="async"></a></li>
+        </ul>
+        <p class="meta">Flexarion est un studio fictif imaginé pour un projet pédagogique du BUT Informatique de l’IUT d’Aix-Marseille.</p>
+      </div>
+    </footer>
+    <a class="to-top" href="#haut" aria-label="Retour en haut de la page"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V5.5M8.2 9.3 12 5.5l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <script src="/assets/js/main.min.js" defer></script>
+  </body>
+</html>

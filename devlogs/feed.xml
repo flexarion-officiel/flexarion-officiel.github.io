@@ -6,7 +6,21 @@
   <atom:link href="https://flexarion-officiel.github.io/devlogs/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Le journal de développement de Below Zero par le studio Flexarion (Aix-en-Provence).</description>
   <language>fr-fr</language>
-  <lastBuildDate>Tue, 24 Nov 2026 15:00:00 +0100</lastBuildDate>
+  <lastBuildDate>Tue, 08 Dec 2026 10:00:00 +0100</lastBuildDate>
+  <item>
+    <title>Devlog #9 : neuf devlogs plus tard, le bilan de Flexarion et la suite</title>
+    <link>https://flexarion-officiel.github.io/devlogs/bilan-devlogs-suite-flexarion/</link>
+    <guid isPermaLink="true">https://flexarion-officiel.github.io/devlogs/bilan-devlogs-suite-flexarion/</guid>
+    <pubDate>Tue, 08 Dec 2026 10:00:00 +0100</pubDate>
+    <description>Raphaël Costa, responsable communication de Flexarion, fait le bilan de neuf devlogs et dit où va le studio de jeu vidéo à Aix-en-Provence.</description>
+  </item>
+  <item>
+    <title>Devlog #8 : sous le capot, le moteur qui synchronise deux villes</title>
+    <link>https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/</link>
+    <guid isPermaLink="true">https://flexarion-officiel.github.io/devlogs/moteur-synchronisation-deux-villes/</guid>
+    <pubDate>Tue, 08 Dec 2026 09:00:00 +0100</pubDate>
+    <description>Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l'Aix de 2156 à Sextia en 2306 sans écran de chargement.</description>
+  </item>
   <item>
     <title>Devlog #7 : créer un studio de jeu vidéo indépendant à Aix-en-Provence</title>
     <link>https://flexarion-officiel.github.io/devlogs/creer-studio-jeu-video-aix/</link>
