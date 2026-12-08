@@ -54,18 +54,20 @@ ARTICLES = [
   short="Créer un studio de jeu vidéo indépendant à Aix",
   desc="Inès Valcourt, directrice créative de Flexarion, raconte la création du studio de jeu vidéo indépendant à Aix-en-Provence et son choix de la SF.",
   alt="Le studio de jeu vidéo Flexarion à Aix-en-Provence à la tombée de la nuit : l'équipe travaille sur des écrans cyan montrant une ville souterraine, devant une fenêtre ouverte sur les toits d'Aix et la Sainte-Victoire"),
- dict(slug="moteur-synchronisation-deux-villes", num=8, date="2026-12-08T09:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 09:00:00 +0100", img="below-zero-capture-causalite", author="samira",
+ dict(slug="moteur-synchronisation-deux-villes", num=8, date="2026-12-08T09:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 09:00:00 +0100", img="devlog-moteur", author="samira",
   title="Devlog #8 : le moteur de Below Zero | Flexarion",
   h1="Devlog #8 : sous le capot, le moteur qui synchronise deux villes",
   short="Le moteur qui synchronise les deux villes",
   desc="Samira Benali, développeuse moteur chez Flexarion, explique comment Below Zero relie l'Aix de 2156 à Sextia en 2306 sans écran de chargement.",
-  alt="Une même fontaine vue dans l'Aix de 2156, à gauche, et dans Sextia en 2306, à droite, reliées par un fil lumineux : le lien que le moteur maintient entre les deux villes"),
- dict(slug="bilan-devlogs-suite-flexarion", num=9, date="2026-12-08T10:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 10:00:00 +0100", img="below-zero-key-art", author="raphael",
+  alt="Maquette d'une maison d'Aix-en-Provence coupée en deux : à gauche, la pierre ocre de Bibémus de 2156 ; à droite, le verre minéral et les structures lumineuses cyan de Sextia en 2306 ; des fils cyan relient les deux moitiés et un diapason vibre sur la table de travail",
+  caption="Visuel du devlog : un seul gabarit, deux habillages. La moitié ocre reprend l'Aix de 2156, la moitié de verre minéral Sextia en 2306 ; les fils cyan figurent les ancrages que le moteur relie entre les deux époques."),
+ dict(slug="bilan-devlogs-suite-flexarion", num=9, date="2026-12-08T10:00:00+01:00", date_fr="8 décembre 2026", rss="Tue, 08 Dec 2026 10:00:00 +0100", img="devlog-bilan", author="raphael",
   title="Devlog #9 : bilan et suite du studio | Flexarion",
   h1="Devlog #9 : neuf devlogs plus tard, le bilan de Flexarion et la suite",
   short="Bilan de la série et suite du studio",
   desc="Raphaël Costa, responsable communication de Flexarion, fait le bilan de neuf devlogs et dit où va le studio de jeu vidéo à Aix-en-Provence.",
-  alt="Sacha Morel, lampe frontale sur le front et Diapason à la main, en haut d'un escalier de pierre qui descend vers les lumières cyan de Sextia et ses habitants silencieux"),
+  alt="Rue pavée d'Aix-en-Provence au crépuscule, bordée de façades ocre aux volets clairs, avec au premier plan un regard d'égout en fonte ouvert d'où monte une lueur cyan, et la silhouette de la montagne Sainte-Victoire à l'horizon",
+  caption="Visuel de clôture : un regard d'égout entrouvert dans une rue d'Aix, une lueur cyan venue d'en dessous, la Sainte-Victoire au loin. La ville du dessus attend, celle du dessous aussi."),
 ]
 # Les 4 devlogs ont été publiés le 17/11/2026 : l'heure de publication (réelle, échelonnée)
 # départage l'ordre. Affichage : du plus récent au plus ancien
@@ -598,7 +600,7 @@ for a in ARTICLES:
 </header>
 <figure>
 {pic(a['img'], a['alt'], lcp=True)}
-</figure>
+{'<figcaption>' + a['caption'] + '</figcaption>' + chr(10) if a.get('caption') else ''}</figure>
 <div class="prose">
 {BODIES[a['num']]}
 <h2>Les autres devlogs de Flexarion</h2>
